@@ -1,0 +1,170 @@
+
+{% extends 'billing/base.html' %}
+{% load static %}
+{% block body_wrapper %}
+{# Override the entire body wrapper to remove the sidebar structure #}
+<style>
+  /* Ensure full height for the split layout */
+  html, body {
+    height: 100%;
+  }
+  body {
+    /* Dark background */
+    background-color: #212529; /* Bootstrap dark gray */
+    display: flex;
+    align-items: center;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .split-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 1140px;
+    margin: auto;
+    background-color: #343a40; /* Slightly lighter dark for the 'card' */
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.3); /* Darker shadow */
+    border-radius: 0.5rem;
+    overflow: hidden;
+    color: #f8f9fa; /* Light text for the container */
+  }
+  .form-column {
+    padding: 3rem;
+  }
+  .form-column .text-muted {
+     color: #adb5bd !important; /* Lighter muted text */
+  }
+  .form-column .form-label {
+      color: #ced4da; /* Light label text */
+  }
+  .form-column .form-control {
+      background-color: #495057; /* Dark input background */
+      color: #fff; /* White input text */
+      border-color: #6c757d;
+  }
+  .form-column .form-control:focus { /* Style for focused input */
+       background-color: #495057;
+       color: #fff;
+       border-color: #86b7fe; /* Bootstrap focus blue */
+       box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+  /* Style for placeholder text in dark inputs */
+   .form-control::placeholder { color: #adb5bd; opacity: 1; }
+   .form-control:-ms-input-placeholder { color: #adb5bd; }
+   .form-control::-ms-input-placeholder { color: #adb5bd; }
+
+  .card { /* Make inner card transparent */
+      background-color: transparent;
+  }
+  .card-header {
+      background-color: transparent !important;
+      border-bottom: 1px solid #495057 !important; /* Darker border */
+  }
+   .nav-pills .nav-link {
+       color: #adb5bd; /* Default pill color */
+   }
+   .nav-pills .nav-link.active {
+       background-color: #0d6efd; /* Bootstrap primary blue */
+       color: #fff;
+   }
+  .image-column {
+    padding: 0;
+    display: none;
+  }
+  .image-column img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(30%) brightness(0.8); /* Slightly desaturate and darken image */
+  }
+  @media (min-width: 992px) {
+    .image-column {
+      display: block;
+    }
+  }
+  /* Style password toggle for dark bg */
+  .btn-outline-secondary {
+    color: #adb5bd;
+    border-color: #6c757d;
+  }
+   .btn-outline-secondary:hover {
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+   }
+</style>
+
+<div class="split-container">
+    <div class="col-lg-6 form-column">
+        <div class="text-center mb-4">
+            <h1 class="display-6 fw-bold">S.S Tools & Equipment's</h1>
+            <p class="text-muted">Please login or register</p>
+        </div>
+        <div class="card border-0"> {# Remove card border/shadow, container handles it #}
+          <div class="card-header bg-transparent border-bottom-0 pb-0">
+            <ul class="nav nav-pills nav-fill">
+              <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="pill" href="#login-form-pane">Login</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#register-form-pane">Register</a>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body pt-2"> {# Reduce top padding #}
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="login-form-pane">
+                 <form method="post" class="mt-3">
+                    {% csrf_token %}
+                    {% if login_form.errors %}<div class="alert alert-danger mb-3">Login failed. Please try again.</div>{% endif %}
+                    <div class="mb-3">
+                       <label for="id_username_login" class="form-label">Username</label>
+                       <input type="text" name="username" id="id_username_login" class="form-control" required>
+                    </div>
+                    <div class="mb-3 position-relative">
+                       <label for="id_password_login" class="form-label">Password</label>
+                       <input type="password" name="password" id="id_password_login" class="form-control" required>
+                       <button type="button" class="btn btn-sm btn-outline-secondary position-absolute end-0 top-50 translate-middle-y me-2 mt-3" onclick="togglePasswordVisibility('id_password_login', this)"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <div class="d-grid mt-4"><button type="submit" name="login_submit" class="btn btn-primary">Login</button></div>
+                 </form>
+              </div>
+              <div class="tab-pane fade" id="register-form-pane">
+                 <form method="post" class="mt-3">
+                    {% csrf_token %}
+                    {% if register_form.errors %}<div class="alert alert-danger mb-3"><strong>Please correct the errors below:</strong><ul>{% for field in register_form %}{% if field.errors %}<li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %}{% endfor %}{% for error in register_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+                    {% for field in register_form %}
+                    <div class="mb-3 {% if field.name == 'password1' or field.name == 'password2' %}position-relative{% endif %}">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {# Corrected line below: input_type instead of input-type #}
+                        <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" required>
+                        {% if field.help_text %}<div class="form-text text-muted small">{{ field.help_text|safe }}</div>{% endif %}
+                        {% if field.name == 'password1' or field.name == 'password2' %}
+                           <button type="button" class="btn btn-sm btn-outline-secondary position-absolute end-0 top-50 translate-middle-y me-2 mt-3" onclick="togglePasswordVisibility('{{ field.id_for_label }}', this)"><i class="bi bi-eye"></i></button>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-grid mt-4"><button type="submit" name="register_submit" class="btn btn-success">Register</button></div>
+                 </form>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 image-column">
+        <!-- <img src="https://images.unsplash.com/photo-1599380313856-f09b56f8f1c8?q=80&w=1974&auto=format&fit=crop" alt="Tools Background"> -->
+        <img src="{% static 'billing/tools.jpg' %}" alt="Tools Background">
+      </div>
+</div>
+
+<script>
+    function togglePasswordVisibility(inputId, button) {
+        // (JavaScript remains the same)
+        const input = document.getElementById(inputId);
+        const icon = button.querySelector('i');
+        if (input.type === "password") { input.type = "text"; icon.classList.remove("bi-eye"); icon.classList.add("bi-eye-slash"); }
+        else { input.type = "password"; icon.classList.remove("bi-eye-slash"); icon.classList.add("bi-eye"); }
+    }
+</script>
+{% endblock body_wrapper %}

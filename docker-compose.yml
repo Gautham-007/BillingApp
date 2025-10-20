@@ -1,0 +1,43 @@
+services:
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    # Environment variables for Django to connect to the DB
+    environment:
+      - DB_NAME=billing_db
+      - DB_USER=billing_user
+      - DB_PASSWORD=billing_pass
+      - DB_HOST=db
+      - DB_PORT=5432
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    # Environment variables to create the PostgreSQL database
+    environment:
+      - POSTGRES_DB=billing_db
+      - POSTGRES_USER=billing_user
+      - POSTGRES_PASSWORD=billing_pass
+
+  # Add this new service for pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    # Login credentials for the pgAdmin web interface
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@example.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      # Access pgAdmin on your Mac at http://localhost:5050
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

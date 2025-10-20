@@ -1,0 +1,63 @@
+{% extends 'billing/base.html' %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header text-center"><h3 class="mb-0">JOB SHEET</h3></div>
+    <div class="card-body p-4">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5 class="mb-1">S.S Tools & Equipment's</h5>
+                <div class="text-muted">Chemmanthoor, Punalur, Kerala 691305</div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div><strong>Job #:</strong> {{ invoice.id }}</div>
+                <div><strong>Date:</strong> {{ invoice.billing_date }}</div>
+                {% if invoice.staff %}<div><strong>Staff:</strong> {{ invoice.staff.username }}</div>{% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4"><div class="card-header">Customer Details</div><div class="card-body"><h5 class="card-title">{{ invoice.customer_name }}</h5>{% if invoice.mobile_number %}<p class="card-text"><strong>Mobile:</strong> {{ invoice.mobile_number }}</p>{% endif %}</div></div>
+
+        <h5 class="mb-3">Initial Items</h5>
+        <table class="table table-bordered mb-4">
+            <thead class="table-light"><tr><th>Brand</th><th>Model</th><th>Item / Accessory</th><th class="text-center">Quantity</th></tr></thead>
+            <tbody>
+                {% for item in invoice.job_items.all %}
+                    {% if not item.parent_item and not item.is_spare %}
+                        <tr class="table-secondary">
+                            <td><strong>{{ item.brand_name|default:"" }}</strong></td>
+                            <td><strong>{{ item.model_number|default:"" }}</strong></td>
+                            <td><strong>{{ item.item_name }}</strong></td>
+                            <td class="text-center"><strong>{{ item.quantity }}</strong></td>
+                        </tr>
+                        {% for sub_item in item.sub_items.all %}
+                            <tr><td></td><td></td><td class="ps-4">{{ sub_item.item_name }}</td><td class="text-center">{{ sub_item.quantity }}</td></tr>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if has_spares %}
+        <h5 class="mb-3">Spare Parts Used</h5>
+        <table class="table table-bordered">
+             <thead class="table-light"><tr><th>Spare Part</th><th class="text-center">Quantity</th></tr></thead>
+             <tbody>
+                {% for item in invoice.job_items.all %}
+                    {% if item.is_spare %}
+                        <tr><td>{{ item.item_name }}</td><td class="text-center">{{ item.quantity }}</td></tr>
+                    {% endif %}
+                {% endfor %}
+             </tbody>
+        </table>
+        {% endif %}
+
+        <hr>
+        <div class="d-print-none text-center">
+             <a href="{% url 'edit_invoice' invoice.id %}" class="btn btn-warning">Add / Edit Spares</a>
+             <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Job Sheet</button>
+             <a href="{% url 'invoice_list' %}" class="btn btn-info">Back to List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

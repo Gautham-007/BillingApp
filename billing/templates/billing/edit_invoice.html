@@ -1,0 +1,51 @@
+{% extends 'billing/base.html' %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header"><h4 class="mb-0">Add Spares to Job #{{ invoice.id }}</h4></div>
+    <div class="card-body p-4">
+        <h5 class="mb-3">Original Job Details (Read-Only)</h5>
+        <div class="card bg-light mb-4">
+            <div class="card-body">
+                <p class="mb-1"><strong>Customer:</strong> {{ invoice.customer_name }}</p>
+                <p><strong>Mobile:</strong> {{ invoice.mobile_number|default:"N/A" }}</p>
+                <hr>
+                {% for item in invoice.job_items.all %}
+                    {% if not item.parent_item and not item.is_spare %}
+                        <h6 class="mt-3"><strong>Device:</strong> {{ item.brand_name }} - {{ item.model_number }}</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item bg-light ps-4">{{ item.item_name }} (Qty: {{ item.quantity }})</li>
+                            {% for sub_item in item.sub_items.all %}
+                                <li class="list-group-item bg-light ps-5">- {{ sub_item.item_name }} (Qty: {{ sub_item.quantity }})</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <hr>
+        <h5 class="mb-3">Add Spare Parts Used</h5>
+        <form method="post">
+            {% csrf_token %}
+            <div id="spare-parts-container"></div>
+            <button type="button" onclick="addSparePart()" class="btn btn-outline-secondary btn-sm mt-2">+ Add Spare Part</button>
+            <div class="mt-4 text-end">
+                <a href="{% url 'invoice_detail' invoice.id %}" class="btn btn-light me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Spares</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const partsContainer = document.getElementById('spare-parts-container');
+    function addSparePart() {
+        const newPartRow = document.createElement('div');
+        newPartRow.className = 'row g-2 mb-2 align-items-center';
+        newPartRow.innerHTML = `<div class="col-md-8"><input type="text" name="part_name" class="form-control form-control-sm" placeholder="Spare Part Name" required></div><div class="col-md-3"><input type="number" name="quantity" class="form-control form-control-sm text-center" value="1" min="1" required></div><div class="col-md-1 text-center"><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.row').remove()">X</button></div>`;
+        partsContainer.appendChild(newPartRow);
+    }
+    document.addEventListener('DOMContentLoaded', addSparePart);
+</script>
+{% endblock %}

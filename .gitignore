@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+*.egg-info/
+dist/
+build/
+
+# Docker
+.dockerignore
+# Add any other sensitive files if needed
+
+# IDE / Editor files
+.vscode/
+.idea/
+
+# Database (if local)
+# db.sqlite3 # Keep this commented out if using Docker volumes for Postgres
+
+# Media files (if you add uploads later)
+# media/
