@@ -6,8 +6,15 @@ from .models import Invoice, JobItem
 from django.contrib.auth.models import User
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.contrib.auth import logout
 
 # --- Authentication View (No Changes) ---
+
+def logout_view(request):
+    logout(request)
+    return redirect('account') #
+
+
 def account_view(request):
     login_form = AuthenticationForm(request)
     register_form = UserCreationForm()
